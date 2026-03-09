@@ -256,4 +256,10 @@ class CustomWaveletExpansionNetwork (BaseCustomWNN):
         h = self.wavelet_layer(x)
         out = self.output_layer(h)
         out = self.act_out(out)
-        return out
+        out2 = self.forward_gpt2(out)
+        r_out = np.ravel(out)
+        r_out_2 = np.ravel(out2)
+        split = self.output_dim[0] // 2
+        concat_out = np.concatenate(r_out[:split], r_out_2[split + 1:], axis=0)
+        new_out = np.reshape(concat_out, self.output_dim)
+        return new_out
