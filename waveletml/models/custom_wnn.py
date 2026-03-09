@@ -4,6 +4,9 @@
 #       Github: https://github.com/thieu1995        %                         
 # --------------------------------------------------%
 
+from calendar import c
+from modulefinder import Module
+
 import numpy as np
 import torch
 import torch.nn as nn
@@ -243,6 +246,10 @@ class CustomWaveletExpansionNetwork (BaseCustomWNN):
         self.wavelet_layer = WaveletExpansionLayer(input_dim, hidden_dim, self.wavelet_fn)
         self.output_layer = nn.Linear(input_dim * hidden_dim, output_dim)
 
+    def forward_gpt2(self, x):
+        ## Forward do GPT2
+        return x
+
     def forward(self, x):
         """
         Performs the forward pass of the network.
@@ -256,4 +263,10 @@ class CustomWaveletExpansionNetwork (BaseCustomWNN):
         h = self.wavelet_layer(x)
         out = self.output_layer(h)
         out = self.act_out(out)
-        return out
+        out2 = self.forward_gpt2(out)
+        r_out = np.ravel(out)
+        r_out_2 = np.ravel(out2)
+        split = self.soutput_dim[0] // 2
+        concat_out = np.concatenate(r_out[:split], r_out_2[split + 1:], axis=0)
+        new_out = np.reshape(concat_out, self.output_dim)
+        return new_out
